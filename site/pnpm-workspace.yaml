@@ -4,3 +4,7 @@ minimumReleaseAgeStrict: true
 allowBuilds:
   esbuild: true
   workerd: true
+# miniflare, a part of wrangler, asks for ws 8.23.1, which has two known vulnerabilities. This
+# can go once wrangler brings a newer ws.
+overrides:
+  ws@8.23.1: 8.23.4
