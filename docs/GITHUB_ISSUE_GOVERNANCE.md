@@ -20,8 +20,7 @@ runner로 연결하는 것도 외부 기여자의 입력과 workflow가 로컬 �
 있어 허용하지 않는다.
 
 대신 로컬 worker가 GitHub Issues API를 60초마다 읽는다. 이슈와 댓글 자체가
-durable queue이므로 별도 DB, GitHub App private key, webhook secret, Workspace cron이
-필요 없다. Mac이 꺼져 있으면 아무 작업도 하지 않다가 다시 켜졌을 때 변경된
+durable queue이므로 별도 DB, GitHub App private key, webhook secret, 서버가 필요 없다. Mac이 꺼져 있으면 아무 작업도 하지 않다가 다시 켜졌을 때 변경된
 이슈를 처리한다. 60초보다 짧은 지연이 실제로 필요해질 때만 webhook은 이슈 번호를
 보관하는 비권한 mailbox로 추가하며, 판정과 Codex 로그인은 계속 로컬에 둔다.
 
@@ -48,8 +47,8 @@ durable queue이므로 별도 DB, GitHub App private key, webhook secret, Worksp
    고른다. 임의의 검색어나 shell 문자열을 만들 수 없다.
 5. `graphify query`가 관련 node와 source location을 좁힌다. worker는 Git이 추적하는
    저장소 내부 일반 파일만 읽어 line-numbered evidence를 만든다.
-6. 두 번째 `codex exec`가 이슈, Graphify 결과, 코드 evidence,
-   `AGENTS.md`, `docs/PRODUCT_POSITIONING.md`, 기능 범위 결정 표를 대조한다.
+6. 두 번째 `codex exec`가 이슈, Graphify 결과, 코드 evidence, `AGENTS.md`,
+   [`docs/PRODUCT.md`](PRODUCT.md)의 실행 규칙과 기능 결정 표를 대조한다.
 7. JSON Schema와 로컬 validator가 verdict, 길이, evidence ID를 검증한다.
 8. worker가 안전한 Markdown으로 렌더링하고 `json-choi` 계정의 marker 댓글 하나를
    생성하거나 갱신한다.

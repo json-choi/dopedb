@@ -1,113 +1,38 @@
+# Only security updates open a pull request; routine version updates stay off.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    # Disable routine version PRs; security updates remain enabled.
     open-pull-requests-limit: 0
     schedule:
       interval: weekly
-    labels:
-      - dependencies
     commit-message:
       prefix: chore(actions)
     groups:
-      github-actions:
+      actions:
         applies-to: security-updates
-        patterns:
-          - "*"
-
-  - package-ecosystem: npm
-    directory: /
-    # Disable routine version PRs; security updates remain enabled.
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: chore(deps)
-    groups:
-      desktop-dependencies:
-        applies-to: security-updates
-        patterns:
-          - "*"
-
-  - package-ecosystem: npm
-    directory: /workspace-cloud
-    # Disable routine version PRs; security updates remain enabled.
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: chore(deps-cloud)
-    groups:
-      workspace-cloud-dependencies:
-        applies-to: security-updates
-        patterns:
-          - "*"
-
-  - package-ecosystem: npm
-    directory: /site
-    # Disable routine version PRs; security updates remain enabled.
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: chore(deps-site)
-    groups:
-      site-dependencies:
-        applies-to: security-updates
-        patterns:
-          - "*"
-
-  - package-ecosystem: npm
-    directory: /workspace-scheduler-cloudflare
-    # Disable routine version PRs; security updates remain enabled.
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: chore(deps-scheduler)
-    groups:
-      scheduler-dependencies:
-        applies-to: security-updates
-        patterns:
-          - "*"
-
-  - package-ecosystem: npm
-    directory: /agent-runtime/plugins
-    # Disable routine version PRs; security updates remain enabled.
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: chore(deps-agents)
-    groups:
-      agent-adapter-dependencies:
-        applies-to: security-updates
-        patterns:
-          - "*"
+        patterns: ["*"]
 
   - package-ecosystem: cargo
     directory: /
-    # Disable routine version PRs; security updates remain enabled.
     open-pull-requests-limit: 0
     schedule:
       interval: weekly
-    labels:
-      - dependencies
     commit-message:
-      prefix: chore(deps-rust)
+      prefix: chore(deps)
     groups:
-      rust-dependencies:
+      crates:
         applies-to: security-updates
-        patterns:
-          - "*"
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /site
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps-site)
+    groups:
+      site:
+        applies-to: security-updates
+        patterns: ["*"]

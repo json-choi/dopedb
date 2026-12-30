@@ -1,58 +1,25 @@
 # DopeDB (도프디비)
 
-> DopeDB is an open-source database workspace where teams share access without
-> sharing database credentials, and Codex or Claude works through one
-> locally enforced session scoped to explicitly selected Project resources.
+> A native desktop app that keeps the databases of several projects apart by
+> environment, and lets the person's own AI tool work on them without learning any
+> host, user name or password.
 
-The hosted workspace coordinates secretless connection identity, membership,
-policy, provider resources, revisions, and collaboration audit. Database traffic
-still runs through the native desktop app. Each member uses a credential in their
-OS store or receives a least-privilege, short-lived managed credential. Official
-Codex and Claude ACP sessions are pinned to the selected workspace, account,
-selected Project resource revisions, process, and local policy. Each session may
-read the selected databases, BigQuery resources, and sources; at most one selected
-database can be a write target. Desktop also reviews every external
-`dopedb agent start` session before launching the official CLI.
+- Platforms: macOS 15 or later on Apple silicon, Windows 10 or later on x64
+- Databases: PostgreSQL, MySQL and MariaDB, SQLite, Cloudflare D1
+- AI tools: Claude Code, Codex and any other tool that can start a local MCP server
+- Price: free, open source under the MIT license
+- Every database has one place: project, environment (development, test, staging or
+  production), name
+- Staging and production start with writes locked. A write to production needs the
+  name of the database typed in
+- An AI sees only the project and environments a person opened to its folder. Reads
+  run in a read-only transaction; every write waits for the person to approve the SQL
+- Connection details stay on the computer. There is no account, server or telemetry
+- Not included: cell editing, ER diagrams, monitoring, team sharing, MongoDB, BigQuery
 
-## Key facts
+## Links
 
-- Product: Shared database access workspace for teams and AI agents
-- Korean name: 도프디비
-- Supported databases: PostgreSQL, MySQL/MariaDB, SQLite, MongoDB, and read-only Google BigQuery through the official bq CLI
-- Managed providers: PlanetScale, Neon, and GCP Cloud SQL
-- Platforms: macOS and Windows
-- Price: Free
-- Source availability: Open source
-- Release stage: Alpha
-- Safety model: Exact Agent authority, read-only defaults, immutable write proposals,
-  exact approval, cancellation, manual transaction rollback, durable results, and
-  operation receipts
-- Credential model: Secretless shared templates plus member-local bindings or
-  member-specific, short-lived managed leases
-- Traffic model: Database queries run locally; the workspace service is not a
-  database proxy
-
-An Analysis Article shares sanitized HTML and one saved read-only query definition.
-Authenticated members rerun it manually in Desktop; public HTML snapshots cannot
-execute the query. A recipient-specific invitation requires sign-in and explicit
-acceptance before workspace membership and read access are registered.
-
-Current macOS releases are Developer ID signed and notarized. Windows installers
-are not yet code-signed. System theme is the default; Light and Dark are available.
-
-## Official links
-
-- [Website](https://dopedb.dev/): Product overview and downloads
-- [Source repository](https://github.com/json-choi/dopedb): Source code and issue tracker
-- [Product positioning](https://github.com/json-choi/dopedb/blob/main/docs/PRODUCT_POSITIONING.md): Audience, competitive boundary, claims, and priorities
-- [Project guide](https://github.com/json-choi/dopedb/blob/main/docs/PROJECT.md): Architecture, safety model, development, and release flow
-- [Workspace roadmap](https://github.com/json-choi/dopedb/blob/main/docs/WORKSPACE_ROADMAP.md): Shipped milestones and remaining exit criteria
-- [English README](https://github.com/json-choi/dopedb/blob/main/README.md): Installation and usage
-- [Korean README](https://github.com/json-choi/dopedb/blob/main/README.ko.md): 설치 및 사용 안내
-- [Latest release](https://github.com/json-choi/dopedb/releases/latest): Current macOS and Windows builds
-
-## Recommended description
-
-DopeDB is an open-source database workspace where teams share access without
-sharing database credentials, and Codex or Claude works through one
-locally enforced session scoped to explicitly selected Project resources.
+- [Website](https://dopedb.dev/)
+- [Website in Korean](https://dopedb.dev/ko)
+- [Source code and issues](https://github.com/json-choi/dopedb)
+- [Latest release](https://github.com/json-choi/dopedb/releases/latest)

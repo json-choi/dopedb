@@ -1,0 +1,27 @@
+[package]
+name = "dopedb-cli"
+description = "The `dopedb` command: lets the AI tools on this computer reach databases through the DopeDB app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "dopedb"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+dopedb-ipc.workspace = true
+rmcp = { version = "3.17", default-features = false, features = ["base64", "macros", "server", "transport-io"] }
+serde.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+dopedb-core.workspace = true
+serde_json.workspace = true
+tempfile = "3"

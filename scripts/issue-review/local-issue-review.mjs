@@ -457,20 +457,12 @@ function matchingLine(path, pattern) {
 function collectEvidence(graphOutput, issueInput) {
   const tracked = trackedPaths();
   const candidates = [
-    { path: "AGENTS.md", line: canonicalLine("AGENTS.md", /^## Product direction$/), label: "제품 방향 정본" },
-    { path: "AGENTS.md", line: canonicalLine("AGENTS.md", /^\*\*1\./), label: "공유 workspace 제품 축" },
-    { path: "AGENTS.md", line: canonicalLine("AGENTS.md", /^\*\*2\./), label: "간단한 연결 제품 축" },
-    { path: "AGENTS.md", line: canonicalLine("AGENTS.md", /^\*\*3\./), label: "정확한 Agent grant 제품 축" },
-    {
-      path: "docs/PRODUCT_UI_SCOPE.md",
-      line: canonicalLine("docs/PRODUCT_UI_SCOPE.md", /기능 범위 결정/),
-      label: "기능 범위 결정 정본",
-    },
-    {
-      path: "docs/PRODUCT_POSITIONING.md",
-      line: 1,
-      label: "제품 포지셔닝 정본",
-    },
+    { path: "AGENTS.md", line: canonicalLine("AGENTS.md", /^## Product direction$/), label: "제품 방향" },
+    { path: "AGENTS.md", line: canonicalLine("AGENTS.md", /^\*\*1\./), label: "제품 약속: 어디에 있는지 보인다" },
+    { path: "AGENTS.md", line: canonicalLine("AGENTS.md", /^\*\*2\./), label: "제품 약속: 연결 정보는 앱에만 있다" },
+    { path: "AGENTS.md", line: canonicalLine("AGENTS.md", /^\*\*3\./), label: "제품 약속: AI가 일하고 사람이 결정한다" },
+    { path: "docs/PRODUCT.md", line: canonicalLine("docs/PRODUCT.md", /^## 실행 규칙$/), label: "실행 규칙" },
+    { path: "docs/PRODUCT.md", line: canonicalLine("docs/PRODUCT.md", /^## 기능 결정$/), label: "기능 결정" },
   ];
   const issueText = [
     issueInput.title,
@@ -478,17 +470,17 @@ function collectEvidence(graphOutput, issueInput) {
     ...issueInput.comments.map((comment) => comment.body),
     graphOutput,
   ].join("\n");
-  const scopeIds = [...new Set(issueText.match(/PD-\d+/g) ?? [])].slice(0, 6);
+  const scopeIds = [...new Set(issueText.match(/\bN-\d+/g) ?? [])].slice(0, 6);
   for (const scopeId of scopeIds) {
     const line = matchingLine(
-      "docs/PRODUCT_UI_SCOPE.md",
+      "docs/PRODUCT.md",
       new RegExp(`(?:^|\\|\\s*)${scopeId.replace("-", "\\-")}(?:\\s*\\||\\b)`),
     );
     if (!line) continue;
     candidates.push({
-      path: "docs/PRODUCT_UI_SCOPE.md",
+      path: "docs/PRODUCT.md",
       line,
-      label: `${scopeId} 기능 범위 결정`,
+      label: `${scopeId} 기능 결정`,
     });
   }
   for (const line of graphOutput.split("\n")) {
@@ -534,7 +526,7 @@ SECURITY BOUNDARY:
 
 REVIEW STANDARD:
 1. Compare the proposal with the actual local code evidence and canonical Product direction.
-2. docs/PRODUCT_UI_SCOPE.md owns per-feature scope. A decided no/out-of-scope/unresolved item cannot be recommended for implementation.
+2. docs/PRODUCT.md decides every feature. One marked "안 함" cannot be recommended for implementation.
 3. Identify concrete contradictions immediately, but do not reject ambiguous wording without evidence.
 4. Cite only supplied evidence IDs. Never invent a path, line, behavior, issue number, or execution result.
 5. Treat OTHER_OPEN_ISSUES as duplicate hints only; use duplicate_candidate only when title/scope is clearly equivalent.

@@ -1,0 +1,43 @@
+[package]
+name = "dopedb-core"
+description = "DopeDB without a screen: projects, connections, safety rules, query execution and AI access"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dopedb-ipc.workspace = true
+base64 = "0.22"
+csv = "1.4"
+dirs = "6"
+# Without it, Windows calls a folder `\\?\C:\…`, which confuses people and some programs.
+dunce = "1"
+futures = "0.3"
+hex = "0.4"
+jiff.workspace = true
+keyring = "4.2"
+percent-encoding = "2"
+serde.workspace = true
+serde_json.workspace = true
+sqlformat = "0.5"
+sqlparser = "0.64"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring", "postgres", "mysql", "sqlite"] }
+tokio.workspace = true
+tokio-util.workspace = true
+url = "2.5"
+uuid.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Threading"] }
+
+[dev-dependencies]
+tempfile = "3"

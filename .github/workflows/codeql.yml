@@ -3,8 +3,7 @@ name: codeql
 on:
   pull_request:
   push:
-    branches:
-      - main
+    branches: [main]
   schedule:
     - cron: "23 3 * * 2"
 
@@ -20,37 +19,22 @@ jobs:
   analyze:
     name: codeql-${{ matrix.language }}
     runs-on: ubuntu-latest
-    # Rust also bundles its full analysis database after uploading SARIF results.
-    # Keep that evidence step enabled without cutting it off at the scan budget.
+    # Rust also uploads its whole database after the results.
     timeout-minutes: ${{ matrix.language == 'rust' && 45 || 20 }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - language: javascript-typescript
-            build-mode: none
-          - language: rust
-            build-mode: none
-          - language: actions
-            build-mode: none
+        language: [actions, javascript-typescript, rust]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@b96794f015dfd88f77b49b1c93e0fa7110f94c63 # v4.38.0
+      - uses: github/codeql-action/init@b96794f015dfd88f77b49b1c93e0fa7110f94c63 # v4.38.0
         with:
           languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
-          # ESLint, Clippy, and the repository structure checks own code-quality
-          # diagnostics. CodeQL stays focused on the broader security query set.
+          build-mode: none
+          # Clippy looks after the quality of the code, this only after its security.
           queries: security-extended
-          config: |
-            paths-ignore:
-              - graphify-out
-
-      - name: Analyze
-        uses: github/codeql-action/analyze@b96794f015dfd88f77b49b1c93e0fa7110f94c63 # v4.38.0
+      - uses: github/codeql-action/analyze@b96794f015dfd88f77b49b1c93e0fa7110f94c63 # v4.38.0
         with:
           category: /language:${{ matrix.language }}

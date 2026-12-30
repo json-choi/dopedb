@@ -1,9 +1,10 @@
-# Release automation and version sources require the repository owner's review.
+# How the app is built, released and versioned needs the owner's review.
 /.github/ @json-choi
+/packaging/ @json-choi
+/scripts/ @json-choi
 /AGENTS.md @json-choi
 /CLAUDE.md @json-choi
 /CONTRIBUTING.md @json-choi
-/package.json @json-choi
+/Cargo.toml @json-choi
 /Cargo.lock @json-choi
-/src-tauri/Cargo.toml @json-choi
-/src-tauri/tauri*.json @json-choi
+/rust-toolchain.toml @json-choi

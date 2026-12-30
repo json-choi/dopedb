@@ -1,0 +1,7 @@
+[target.x86_64-pc-windows-msvc]
+rustflags = [
+    # Nobody has to install Microsoft's C++ runtime first.
+    "-C", "target-feature=+crt-static",
+    # Laying out nested views needs more than the usual 1 MB.
+    "-C", "link-arg=/STACK:8000000",
+]
