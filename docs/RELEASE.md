@@ -5,7 +5,7 @@
 사용자가 명시적으로 요청했을 때만, `json-choi`가 `main`에서 낸다.
 
 1. `Cargo.toml`의 `workspace.package.version`을 올리고 `cargo check`로 `Cargo.lock`을 맞춘
-   뒤 커밋해서 `main`에 올린다. CI의 `build`가 통과해야 한다.
+   뒤 커밋해서 `main`에 올린다. CI의 `build`와 `windows-check`가 통과해야 한다.
 2. 깨끗한 `main`에서 초안을 만든다. annotated 태그 `app-vX.Y.Z`를 올리고 GitHub 릴리스
    초안을 연다.
 
@@ -43,17 +43,10 @@ packaging/macos.sh   # dist/DopeDB.app, dist/DopeDB-macos-arm64.dmg
 
 ## 소개 사이트
 
-`main`에 올리면 CI의 `site_deploy`가 `site/`를 배포한다. 아래 두 가지를 갖추기 전까지는
-건너뛰므로 직접 배포한다.
-
-- 저장소 변수 `SITE_DEPLOY_ENABLED`가 `true`
-- `site-production` 환경의 비밀값 `CLOUDFLARE_API_TOKEN`. `wrangler.jsonc`에 적힌 계정에서
-  이 Worker와 경로만 바꿀 수 있는 최소 권한
-
-직접 배포할 때는 `site/`에서 `node deploy.mjs`를 실행한다. 커밋하지 않은 변경이 있거나
-로그인한 Cloudflare 계정이 다르면 멈춘다. 새 버전이 트래픽 100%를 받고 `dopedb.dev`가 그
-버전으로 답하는 것을 확인한 뒤에 성공으로 끝난다. 빌드가 됐다는 것은 배포 확인이
-아니다.
+`main`에 올려도 사이트는 바뀌지 않는다. 배포하려면 `site/`에서 `node deploy.mjs`를 실행한다.
+커밋하지 않은 변경이 있거나 로그인한 Cloudflare 계정이 다르면 멈춘다. 새 버전이 트래픽
+100%를 받고 `dopedb.dev`가 그 버전으로 답하는 것을 확인한 뒤에 성공으로 끝난다. 빌드가 됐다는
+것은 배포 확인이 아니다.
 
 새 사이트를 처음 배포하고 나면 `docs/PRODUCT_POSITIONING.md`, `docs/PROJECT.md`,
 `docs/WORKSPACE_ROADMAP.md`를 지운다. 이전 사이트가 이 주소로 연결하고 있어서 안내만 남겨 둔

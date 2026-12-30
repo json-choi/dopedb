@@ -63,7 +63,8 @@ whole code base, and run `graphify update .` after changing code.
 
 ## Checks
 
-Run what fits the change, and report what you ran, what failed and what you left out.
+Run what fits the change, and report what you ran, what failed and what you left out. CI only
+builds and tests the app, on macOS and Windows.
 
 | Command | When |
 | --- | --- |

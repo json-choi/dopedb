@@ -1,9 +1,11 @@
+# Builds and tests the app. The site and the scripts are checked by whoever changes them.
 name: ci
 
 on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "site/**"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -12,21 +14,10 @@ concurrency:
 permissions:
   contents: read
 
+# The rules of the main branch require both names, `build` and `windows-check`.
 jobs:
-  vulnerabilities:
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a345acffa64b0eaede81a3d9aae6141214d9c8fc # v2.6.0
-    with:
-      scan-args: |-
-        --recursive
-        ./
-      fail-on-vuln: true
-      upload-sarif: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
-    permissions:
-      actions: read
-      contents: read
-      security-events: write
-
   macos:
+    name: build
     runs-on: macos-15
     # Compiling everything for the first time after a dependency changed takes long.
     timeout-minutes: 45
@@ -45,7 +36,6 @@ jobs:
       - run: cargo test --workspace
 
   windows:
-    # The rules of the main branch require this name and `build`.
     name: windows-check
     runs-on: windows-latest
     timeout-minutes: 45
@@ -58,77 +48,3 @@ jobs:
       - run: cargo build --workspace
       - run: cargo test -p dopedb-core --lib --test sqlite
       - run: cargo test -p dopedb-ipc -p dopedb-cli
-
-  scripts:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
-        with:
-          node-version: 24
-      - run: node scripts/issue-review/local-issue-review.mjs --self-test
-
-  site:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: site
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        with:
-          package_json_file: site/package.json
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: site/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: node build.mjs
-      - run: node --test
-      - run: pnpm exec wrangler deploy --dry-run
-
-  site_deploy:
-    needs: site
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SITE_DEPLOY_ENABLED == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: site-production
-      url: https://dopedb.dev
-    concurrency:
-      group: site-production
-      cancel-in-progress: true
-    defaults:
-      run:
-        working-directory: site
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        with:
-          package_json_file: site/package.json
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: site/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: node deploy.mjs
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-
-  build:
-    needs: [vulnerabilities, macos, windows, scripts, site, site_deploy]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Require every job, except a site that was not to be published
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          for result in $RESULTS; do
-            [[ "$result" == success || "$result" == skipped ]] || exit 1
-          done

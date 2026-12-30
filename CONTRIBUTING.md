@@ -28,8 +28,9 @@ cargo run -p dopedb-app
 5. [`docs/commit.md`](docs/commit.md)에 맞춰 자기 이름으로 커밋한다.
 6. 자기 GitHub 계정으로 브랜치를 올리고 PR을 연다. 무엇을 확인했고 무엇을 못 했는지 적는다.
 
-`main`에 넣으려면 `build`와 `windows-check`가 통과해야 한다. `build`는 다른 모든 작업이 성공해야
-통과한다. 두 이름은 저장소 규칙에 적혀 있으니 워크플로에서 바꾸지 않는다.
+`main`에 넣으려면 `build`와 `windows-check`가 통과해야 한다. 각각 macOS와 Windows에서 앱을
+빌드하고 시험한다. 두 이름은 저장소 규칙에 적혀 있으니 워크플로에서 바꾸지 않는다. 사이트와
+스크립트는 CI가 보지 않으니 바꾼 사람이 표에 있는 검사를 돌린다.
 
 ## 지킬 것
 
@@ -46,8 +47,7 @@ cargo run -p dopedb-app
 
 - 직접 쓰는 라이브러리는 안정 버전만 쓴다. 필요한 기능 하나 때문에 큰 라이브러리를 더하지 않는다.
 - npm 패키지는 나온 지 하루가 지나야 설치된다. 설치 스크립트는 허용한 것만 실행된다.
-- CI가 알려진 취약점을 찾으면 실패한다. 취약점이 아니라 관리 중단 알림일 때만 이유와 기한을 적어
-  [`osv-scanner.toml`](osv-scanner.toml)에 넣는다.
+- 알려진 취약점은 CI가 아니라 GitHub의 Dependabot 경고가 알려 준다.
 - Rust 버전을 올릴 때는 `rust-toolchain.toml`, `Cargo.toml`의 `rust-version`, 워크플로를 함께
   고친다.
 
