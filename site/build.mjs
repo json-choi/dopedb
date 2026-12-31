@@ -5,7 +5,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { home } from "./pages/home.mjs";
 import { privacy, terms } from "./pages/legal.mjs";
-import { SITE, address, layout, words } from "./pages/layout.mjs";
+import { SITE, address, layout } from "./pages/layout.mjs";
 
 const site = import.meta.dirname;
 const dist = join(site, "dist");
@@ -47,18 +47,18 @@ const pages = new Map();
 for (const lang of ["en", "ko"]) {
   for (const [page, render] of Object.entries(PAGES)) pages.set(address(lang, page), render(lang));
 }
-const t = (ko, en) => `<p>${words("ko")(ko, en)}</p><p lang="en">${en}</p>`;
 pages.set("/404", layout({
-  lang: "ko", page: "home", title: "페이지를 찾을 수 없습니다 · DopeDB", description: "",
-  body: `<article class="text"><h1>페이지를 찾을 수 없습니다</h1>${t("주소가 바뀌었거나 없는 페이지입니다.", "This page does not exist.")}
-<p class="actions"><a class="button" href="/ko">첫 화면으로</a> <a class="quiet" href="/" lang="en">Front page</a></p></article>`,
-}).replace('data-page="home"', 'data-page="missing"').replace(/<link rel="(canonical|alternate)".*\n/g, "").replace("<title>", '<meta name="robots" content="noindex">\n<title>'));
+  lang: "ko", page: "home", title: "페이지를 찾을 수 없습니다 · DopeDB", description: "", head: '<meta name="robots" content="noindex">\n',
+  body: `<article class="text grid"><h1 class="left">페이지를 찾을 수 없습니다</h1>
+<div class="right"><p>주소가 바뀌었거나 없는 페이지입니다.</p><p lang="en">This page does not exist.</p>
+<p class="actions"><a class="button" href="/ko">첫 화면으로</a> <a class="quiet" href="/" lang="en">Front page</a></p></div></article>`,
+}).replace('data-page="home"', 'data-page="missing"').replace(/<link rel="(canonical|alternate)".*\n/g, ""));
 
 const files = new Set((await readdir(dist, { recursive: true, withFileTypes: true }))
   .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name).slice(dist.length)));
 const problems = [];
 for (const [path, html] of pages) {
-  for (const [, link] of html.matchAll(/(?:href|src|srcset)="([^"]*)"/g)) {
+  for (const [, link] of html.matchAll(/(?:href|src|srcset|data-after)="([^"]*)"/g)) {
     if (/^(https:|mailto:)/.test(link)) {
       const [here, picture] = [link.startsWith(`${SITE}/`), link.slice(SITE.length)];
       if (here && !pages.has(picture) && !files.has(picture)) problems.push(`${path}: ${link}`);
@@ -77,7 +77,7 @@ if (problems.length) {
 }
 
 for (const [path, html] of pages) {
-  const sized = await Promise.all([...html.matchAll(/src="(\/shots\/[^"]+)"/g)].map(async ([whole, file]) => {
+  const sized = await Promise.all([...html.matchAll(/src="(\/(?:shots|scenes)\/[^"]+)"/g)].map(async ([whole, file]) => {
     const [width, height] = size(await readFile(join(dist, file)));
     return [whole, `${whole} width="${width}" height="${height}"`];
   }));
@@ -86,7 +86,9 @@ for (const [path, html] of pages) {
   await writeFile(file, sized.reduce((text, [from, to]) => text.replace(from, to), html));
 }
 const css = await readFile(join(site, "public/site.css"), "utf8");
-await writeFile(join(dist, "site.css"), (await fonts([...pages.values()].join(""))) + css);
+// The scenes write with letters that are on no page.
+const drawn = await readFile(join(site, "public/tables.js"), "utf8");
+await writeFile(join(dist, "site.css"), (await fonts([...pages.values(), drawn].join(""))) + css);
 const addresses = [...pages.keys()].filter((path) => path !== "/404").map((path) => `<url><loc>${SITE}${path}</loc></url>`);
 await writeFile(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${addresses.join("")}</urlset>

@@ -14,24 +14,84 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "site/public/shots"
-# Pixels of a picture for each point of the window, on any Mac with a sharp screen.
+# Pixels of a picture for each point of the window. macOS draws a window as sharply as the
+# screen it is on, so to the driven app, and only to it, every screen says it is this sharp.
 SCALE = 2
+SHARP = """
+#import <AppKit/AppKit.h>
+#import <objc/runtime.h>
+static CGFloat scale(id screen, SEL name) { return %d; }
+__attribute__((constructor)) static void sharpen(void) {
+    method_setImplementation(class_getInstanceMethod(NSScreen.class, @selector(backingScaleFactor)), (IMP)scale);
+}
+""" % SCALE
+
+WINDOW, CARD = (1200, 760), (520, 760)
+TABLE = "key secondary-2\nwait 500\nclick label:{%s}\nwait 1200\nclick label:public.orders\nwait 1200\n"
+# The three columns down to `status`, its value, then the dearest orders first and one of them.
+PAID = """click id:filter
+wait 300
+click label:"{column}"
+wait 300
+key down
+key down
+key down
+key enter
+click label:{value}
+type paid
+click id:add-filter
+wait 900
+click label:"{sort}"
+wait 700
+click label:"{sort}"
+wait 700
+click id:row-details
+click role:gridcell nth={cell}
+wait 500"""
+
+
+def ai(tool, database, sql):
+    """A call of an AI tool. It gives a reason where the app asks for one."""
+    reason = ',"reason":"{reason}"' if tool == "execute" else ""
+    return f'ai {tool} {{{{"database":"{database}","sql":"{sql}"{reason}}}}}\nwait 900\n'
+
+
+COUNT = "SELECT status, count(*) FROM orders GROUP BY 1 ORDER BY 1"
+SHIPPED = "UPDATE orders SET status = 'shipped' WHERE status = 'paid' AND ordered_at < '2026-10-08'"
 
 # The window, what to do before each picture, and the element to cut out of it (all of it
 # without one). A new size starts the app again: only then may a window be narrower than
-# people can make it. "ai" calls a tool the way an AI tool does, with its arguments.
+# people can make it. "ai" calls a tool the way an AI tool does, with its arguments. Every
+# picture finds the app and its databases as the one before left them.
 SCREENS = [
-    ("board", (1200, 760), "key secondary-1\nwait 500", None),
-    ("sql", (900, 620), "key secondary-2\nwait 500\nclick id:run\nwait 900", None),
-    ("table", (1200, 760), "key secondary-2\nwait 500\nclick label:{production}\nwait 1200\nclick label:public.orders\nwait 1200", None),
-    ("ask", (520, 760), "key secondary-3\nwait 300\nai list_databases {{}}\nwait 900\nclick id:allow-project\nwait 300\nclick label:{shop}\nwait 300", "group"),
-    ("approve", (520, 760), "click id:ask-always\nwait 600\n"
-     'ai execute {{"database":"development/orders","sql":"UPDATE orders SET status = \'shipped\' WHERE status = \'paid\' AND ordered_at < \'2026-10-08\'","reason":"{reason}"}}\n'
-     "wait 1200", "group"),
+    ("board", WINDOW, "key secondary-1\nwait 500", None),
+    ("sql", WINDOW, "key secondary-2\nwait 500\nclick id:run\nwait 900", None),
+    *((name, WINDOW, TABLE % name, None) for name in ("test", "staging", "production", "development")),
+    ("table", WINDOW, PAID, None),
+    ("structure", WINDOW, "click label:{structure}\nwait 900", None),
+    ("jump", WINDOW, "key secondary-k\nwait 400\ntype orders\nwait 700", None),
+    ("ask", CARD, "key secondary-3\nwait 300\nai list_databases {{}}\nwait 900\nclick id:allow-project\nwait 300\nclick label:{shop}\nwait 300", "group"),
+    ("approve", CARD, "click id:ask-always\nwait 600\n" + ai("execute", "development/orders", SHIPPED), "group"),
+    # Once declined and once approved, so that the history has both.
+    ("approved", WINDOW, "key secondary-3\nwait 500\n" + ai("query", "development/orders", COUNT)
+     + ai("execute", "development/orders", SHIPPED) + "click id:request-decline\nwait 600\n"
+     + ai("execute", "development/orders", SHIPPED) + "click id:request-approve\nwait 900\n" + TABLE % "development", None),
+    # The messages about the calls are gone after six seconds.
+    ("history", WINDOW, ai("execute", "staging/orders", SHIPPED) + ai("query", "staging/orders", COUNT) + "key secondary-4\nwait 6500", None),
 ]
+# The site is dark. The README also follows people who read it on a light page.
+LIGHT_TOO = ("board", "ask", "approve")
 WORDS = {
-    "ko": dict(production="운영", shop="쇼핑몰", reason="10월 8일 전에 결제된 주문은 모두 발송되어 상태를 맞춥니다."),
-    "en": dict(production="Prod", shop="Shop", reason="Everything paid before 8 October has been shipped, so the status should say so."),
+    "ko": dict(
+        development="개발", test="테스트", staging="스테이징", production="운영", shop="쇼핑몰",
+        structure="구조", column="열 고르기", value="값", sort="total 기준으로 정렬", cell=24,
+        reason="10월 8일 전에 결제된 주문은 모두 발송되어 상태를 맞춥니다.",
+    ),
+    "en": dict(
+        development="Dev", test="Test", staging="Staging", production="Prod", shop="Shop",
+        structure="Structure", column="Choose a column", value="Value", sort="Sort by total", cell=31,
+        reason="Everything paid before 8 October has been shipped, so the status should say so.",
+    ),
 }
 
 
@@ -51,14 +111,14 @@ def run(*command, **options):
 class Driven:
     """The app with a script in place of a person."""
 
-    def __init__(self, target, home, profile, window):
+    def __init__(self, target, sharp, home, profile, window):
         # An empty home and no login shell: the app finds no AI tool of this computer.
         env = dict(HOME=str(home), SHELL="/bin/sh", PATH="/usr/bin:/bin", LANG="en_US.UTF-8", TMPDIR=str(home),
                    DOPEDB_HOME=str(profile), GPUI_KIT_DRIVER="stdin", GPUI_KIT_DRIVER_SIZE="%dx%d" % window)
         self.folder = home / "code/shop-web"
         self.folder.mkdir(parents=True, exist_ok=True)
         pipes = dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1, env=env)
-        self.app = subprocess.Popen([target / "dopedb-app"], **pipes)
+        self.app = subprocess.Popen([target / "dopedb-app"], **dict(pipes, env=dict(env, DYLD_INSERT_LIBRARIES=str(sharp))))
         self.start_ai = lambda: subprocess.Popen([target / "dopedb", "mcp"], cwd=self.folder, **pipes)
         self.ai = None
         self.say("wait 900")
@@ -94,7 +154,7 @@ class Driven:
 
 
 def shoot(driven, name, role, language, work):
-    for mode in ("light", "dark"):
+    for mode in ("light", "dark") if name in LIGHT_TOO else ("dark",):
         driven.say(f"appearance {mode}")
         driven.say("wait 400")
         picture = work / f"{name}-{language}.png"
@@ -117,7 +177,7 @@ def shoot_all(language, names, target, port, work):
             if window != now:
                 if driven:
                     driven.stop()
-                driven, now = Driven(target, home, profile, window), window
+                driven, now = Driven(target, work / "sharp.dylib", home, profile, window), window
             driven.play(script.format(**WORDS[language]))
             if name in names:
                 shoot(driven, name, role, language, work)
@@ -141,6 +201,7 @@ def main():
     try:
         with socket.create_server(("127.0.0.1", 0)) as free:
             port = free.getsockname()[1]
+        run("clang", "-dynamiclib", "-framework", "AppKit", "-x", "objective-c", "-", "-o", work / "sharp.dylib", input=SHARP, text=True)
         english = dict(os.environ, LC_ALL="C")
         run(postgres / "initdb", "-D", data, "-U", "shop", "--auth=trust", "--encoding=UTF8", "--locale=C", "--no-sync", env=english)
         run(postgres / "pg_ctl", "-D", data, "-l", work / "pg.log", "-w", "-o",

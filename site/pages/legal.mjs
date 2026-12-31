@@ -23,10 +23,15 @@ const section = ({ title, paragraphs, items }) =>
 const day = (lang, date) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { dateStyle: "long", timeZone: "UTC" });
 
-const article = (lang, title, from, body) => `<article class="text">
+const article = (lang, title, from, body, contents = "") => `<article class="text grid">
+<header class="left">
 <h1>${title}</h1>
 <p class="small">${words(lang)("시행일", "Effective")}: <time datetime="${from}">${day(lang, from)}</time></p>
+${contents}
+</header>
+<div class="right">
 ${body}
+</div>
 </article>`;
 
 export function privacy(lang) {
@@ -113,15 +118,15 @@ export function privacy(lang) {
       )] },
     ]],
   ];
-  const contents = parts.map(([id, name]) => `<li><a href="#${id}">${name}</a></li>`).join("");
-  const body = `<ul class="contents">${contents}</ul>` + parts.map(([id, name, sections]) =>
+  const contents = `<ul class="contents">${parts.map(([id, name]) => `<li><a href="#${id}">${name}</a></li>`).join("")}</ul>`;
+  const body = parts.map(([id, name, sections]) =>
     `<section id="${id}"><h2>${name}</h2>${sections.map(section).join("")}</section>`).join("");
   return layout({
     lang,
     page: "privacy",
     title: `${title} · DopeDB`,
     description: t("DopeDB 앱과 웹사이트, 종료된 워크스페이스 서비스가 정보를 처리하는 방식.", "How the DopeDB app, the website and the ended workspace service handle information."),
-    body: article(lang, title, PRIVACY_FROM, body),
+    body: article(lang, title, PRIVACY_FROM, body, contents),
   });
 }
 

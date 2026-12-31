@@ -1,17 +1,4 @@
-// The board of the first screen, the right file for this computer, and the counts.
-const board = document.querySelector("[data-board]");
-if (board) {
-  const choose = (event) => {
-    const button = event.target.closest("button");
-    if (!button) return;
-    for (const other of board.querySelectorAll("button")) other.ariaPressed = String(other === button);
-    for (const strip of board.querySelectorAll("[data-strip]")) {
-      strip.inert = strip.dataset.strip !== button.dataset.environment;
-      strip.querySelector("span").textContent = strip.inert ? "" : button.dataset.place;
-    }
-  };
-  for (const kind of ["pointerover", "focusin", "click"]) board.addEventListener(kind, choose);
-}
+// On every page: the right file for this computer, and the counts.
 
 // An iPad also calls itself a Mac, but has a touch screen.
 const platform = navigator.userAgentData?.platform ?? navigator.platform;
