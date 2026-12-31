@@ -1,7 +1,7 @@
 <p align="right"><a href="./README.md">English</a> · <strong>한국어</strong></p>
 
 <p align="center">
-  <a href="https://dopedb.dev/ko"><img src="./assets/brand/dopedb-icon.svg" width="88" height="88" alt="DopeDB" /></a>
+  <a href="https://dopedb.dev/ko"><img src="./assets/brand/icon.png" width="112" height="112" alt="DopeDB" /></a>
 </p>
 
 <h1 align="center">운영 DB를 개발 DB로 착각하지 않도록</h1>

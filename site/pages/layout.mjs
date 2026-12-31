@@ -51,8 +51,7 @@ export function layout({ lang, page, title, description, body }) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fafbf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121613" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">
 <script type="module" src="/site.js"></script>
@@ -61,7 +60,7 @@ export function layout({ lang, page, title, description, body }) {
 <a class="skip" href="#main">${t("본문으로 가기", "Skip to content")}</a>
 <header class="top">
   <div class="wide">
-    <a class="logo" href="${home}"><img src="/favicon.svg" alt="" width="28" height="28">DopeDB</a>
+    <a class="logo" href="${home}"><img src="/icon.webp" alt="" width="28" height="28">DopeDB</a>
     <nav aria-label="${t("주요 메뉴", "Main")}">
       <a href="${home}#ai">${t("AI 연결", "AI")}</a>
       <a href="${home}#rules">${t("실행 규칙", "Rules")}</a>

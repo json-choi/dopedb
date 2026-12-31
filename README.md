@@ -1,7 +1,7 @@
 <p align="right"><strong>English</strong> · <a href="./README.ko.md">한국어</a></p>
 
 <p align="center">
-  <a href="https://dopedb.dev"><img src="./assets/brand/dopedb-icon.svg" width="88" height="88" alt="DopeDB" /></a>
+  <a href="https://dopedb.dev"><img src="./assets/brand/icon.png" width="112" height="112" alt="DopeDB" /></a>
 </p>
 
 <h1 align="center">Never mistake production for development</h1>

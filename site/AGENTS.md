@@ -8,8 +8,8 @@ framework, and a page works without JavaScript.
 - `pnpm dev` builds and serves it on this computer, `node build.mjs` builds it and stops on
   a broken link, `node --test` checks the Worker.
 - The pictures in `public/shots` are the real app with sample data:
-  `python3 scripts/screens.py`. The icons and share cards come from
-  `python3 scripts/icons.py`. Do not edit either by hand.
+  `python3 scripts/screens.py`. The icons come from `assets/brand/icon.py`
+  and then `python3 scripts/icons.py`. Do not edit any by hand.
 - Color belongs to the four environments. Everything else is neutral, as in the app.
 - Say only what the released app does. When the app changes what a page says, publish the
   page together with the release, not before.
