@@ -1624,7 +1624,7 @@ dependencies = [
 
 [[package]]
 name = "dopedb-app"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "dopedb-core",
  "embed-resource",
@@ -1639,7 +1639,7 @@ dependencies = [
 
 [[package]]
 name = "dopedb-cli"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "dopedb-core",
  "dopedb-ipc",
@@ -1652,7 +1652,7 @@ dependencies = [
 
 [[package]]
 name = "dopedb-core"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "base64 0.22.1",
  "csv",
@@ -1680,7 +1680,7 @@ dependencies = [
 
 [[package]]
 name = "dopedb-ipc"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "dirs 6.0.0",
  "libc",
