@@ -137,9 +137,15 @@ mod tests {
         // A second app must not take over the first one's socket.
         assert!(Listener::bind(folder.path()).await.is_err());
         let app = tokio::spawn(async move {
-            let (read_half, mut write_half) = tokio::io::split(listener.accept().await.unwrap());
-            let mut lines = BufReader::new(read_half);
-            let hello: Hello = read(&mut lines).await.unwrap().unwrap();
+            // Like the app, pass over whoever leaves without a word. On Windows the second
+            // app, which only looked whether somebody answers, arrives here as well.
+            let (hello, lines, mut write_half) = loop {
+                let (read_half, write_half) = tokio::io::split(listener.accept().await.unwrap());
+                let mut lines = BufReader::new(read_half);
+                if let Some(hello) = read::<Hello>(&mut lines).await.unwrap() {
+                    break (hello, lines, write_half);
+                }
+            };
             let raw = lines.lines().next_line().await.unwrap().unwrap();
             let reply = Reply {
                 id: 7,

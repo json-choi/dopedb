@@ -137,21 +137,26 @@ impl Live {
                         .pragma("query_only", "ON"),
                 );
                 // SQLite opens any file; only reading shows whether it is a database.
-                let version: String = sqlx::query_scalar(
+                let read = sqlx::query_scalar(
                     "SELECT sqlite_version() FROM (SELECT count(*) FROM sqlite_master)",
                 )
                 .fetch_one(&pool)
-                .await
-                .map_err(|error| {
-                    let why = Error::from(error).text;
-                    Error::connect(Text::new(
-                        format!("SQLite DB로 열 수 없는 파일입니다: {}", why.ko),
-                        format!(
-                            "This file could not be opened as a SQLite database: {}",
-                            why.en
-                        ),
-                    ))
-                })?;
+                .await;
+                let version: String = match read {
+                    Ok(version) => version,
+                    Err(error) => {
+                        // Windows lets nobody move or delete a file that is still open.
+                        pool.close().await;
+                        let why = Error::from(error).text;
+                        return Err(Error::connect(Text::new(
+                            format!("SQLite DB로 열 수 없는 파일입니다: {}", why.ko),
+                            format!(
+                                "This file could not be opened as a SQLite database: {}",
+                                why.en
+                            ),
+                        )));
+                    }
+                };
                 Ok(Self {
                     engine: Engine::Sqlite,
                     version: format!("SQLite {version}"),
