@@ -48,10 +48,6 @@ packaging/macos.sh   # dist/DopeDB.app, dist/DopeDB-macos-arm64.dmg
 100%를 받고 `dopedb.dev`가 그 버전으로 답하는 것을 확인한 뒤에 성공으로 끝난다. 빌드가 됐다는
 것은 배포 확인이 아니다.
 
-새 사이트를 처음 배포하고 나면 `docs/PRODUCT_POSITIONING.md`, `docs/PROJECT.md`,
-`docs/WORKSPACE_ROADMAP.md`를 지운다. 이전 사이트가 이 주소로 연결하고 있어서 안내만 남겨 둔
-파일이다.
-
 ## 아직 켜져 있는 0.8 이하의 서비스
 
 `app.dopedb.dev`와 `identity.dopedb.dev`는 0.8 이하 앱의 팀 워크스페이스 서비스다. 새
