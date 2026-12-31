@@ -48,14 +48,16 @@ packaging/macos.sh   # dist/DopeDB.app, dist/DopeDB-macos-arm64.dmg
 100%를 받고 `dopedb.dev`가 그 버전으로 답하는 것을 확인한 뒤에 성공으로 끝난다. 빌드가 됐다는
 것은 배포 확인이 아니다.
 
-## 아직 켜져 있는 0.8 이하의 서비스
+## 종료한 0.8 이하의 서비스
 
-`app.dopedb.dev`와 `identity.dopedb.dev`는 0.8 이하 앱의 팀 워크스페이스 서비스다. 새
-앱은 쓰지 않고, 코드도 이 저장소에서 지웠다. 서비스와 데이터는 그대로 두었다.
+`app.dopedb.dev`와 `identity.dopedb.dev`는 0.8 이하 앱의 팀 워크스페이스 서비스였다.
+2026-12-31에 껐다. Worker `dopedb-workspace`, `dopedb-workspace-identity`,
+`dopedb-workspace-scheduler`는 종료 안내만 하고, 데이터는 아직 남아 있다.
 
-- 마지막 코드는 커밋 `468c32fd7`의 `workspace-cloud/`,
-  `workspace-scheduler-cloudflare/`에 있다. 고치거나 끌 일이 생기면 그 커밋을 따로 받아서
-  한다. 운영 절차는 같은 커밋의 `docs/CLOUDFLARE_OPERATIONS.md`에 있다.
-- 서비스가 켜져 있는 동안 사이트의 약관과 개인정보 처리방침에는 이 서비스에 대한 부분이
-  있어야 한다. 끄면 `site/pages/workspace-service.json`과 함께 지운다.
-- 서비스를 끄거나 데이터를 지우는 일은 소유자가 따로 결정한다.
+- 마지막 코드는 커밋 `468c32fd7`의 `workspace-cloud/`, `workspace-scheduler-cloudflare/`에,
+  운영 절차는 같은 커밋의 `docs/CLOUDFLARE_OPERATIONS.md`에 있다.
+- Worker를 지우면 비밀값도 사라져 되돌릴 수 없다. 그 전에는 이전 버전으로 되돌릴 수 있다.
+- 사이트는 데이터를 2027-01-30까지 지운다고 약속한다. D1 `dopedb-workspace`와
+  `dopedb-workspace-scheduler`, Neon에 남은 복구 사본이 대상이다. 지우기 전에 소유자의
+  승인을 받는다.
+- 데이터를 지우면 `site/pages/legal.mjs`에서 보관 중인 데이터에 대한 부분을 지운다.

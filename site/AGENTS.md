@@ -14,7 +14,7 @@ framework, and a page works without JavaScript.
 - Say only what the released app does. When the app changes what a page says, publish the
   page together with the release, not before.
 - `PRIVACY_FROM` in `pages/legal.mjs` is the day a changed privacy page is published.
-- `pages/workspace-service.json` covers the hosted service at `app.dopedb.dev` and DopeDB up
-  to 0.8. Delete it, and the sections that show it, when that service is switched off.
+- `pages/legal.mjs` still covers the data of the ended service at `app.dopedb.dev`. Remove that
+  part when the data is deleted. The part about the app up to 0.8 stays.
 - `node deploy.mjs` publishes the committed site. Only report it as published when the
   script says that `dopedb.dev` serves the new version.
