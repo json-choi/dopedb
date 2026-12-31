@@ -5,7 +5,7 @@ import service from "./workspace-service.json" with { type: "json" };
 import { REPO, layout, words } from "./layout.mjs";
 
 // The day a change of the policy goes live. Set it when the site is deployed.
-const PRIVACY_FROM = "2026-12-30";
+const PRIVACY_FROM = "2026-12-31";
 const TERMS_FROM = "2026-08-04";
 const CONTACT = "cjs5241@gmail.com";
 
