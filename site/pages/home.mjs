@@ -249,7 +249,7 @@ function rules(lang, t) {
     <form class="card dialog" aria-labelledby="run-title">
       <button type="button" class="close" aria-label="${t("닫기", "Close")}" disabled>${icon("close")}</button>
       <h4 id="run-title">${t("운영 DB에서 실행할까요?", "Run this on Production?")}</h4>${change(t, "production")}${sql(t)}
-      <label for="run-name">${t("계속하려면 DB 이름 ‘orders’을 입력하세요", "Type the database name “orders” to go on")}</label>
+      <label for="run-name">${t("계속하려면 DB 이름을 입력하세요: orders", "Type the database name “orders” to go on")}</label>
       <input id="run-name" type="text" placeholder="orders" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
       <div class="answer"><button type="button" class="cancel" disabled>${t("취소", "Cancel")}</button><button class="run" disabled>${t("실행", "Run")}</button></div>
     </form>

@@ -152,7 +152,7 @@ impl Render for ConfirmRun {
                 let name = &database.name;
                 this.child(labeled(
                     cx.say(
-                        format!("계속하려면 DB 이름 ‘{name}’을 입력하세요"),
+                        format!("계속하려면 DB 이름을 입력하세요: {name}"),
                         format!("Type the database name “{name}” to go on"),
                     ),
                     Input::new(&self.name),

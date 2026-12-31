@@ -556,7 +556,7 @@ impl Render for RequestCard {
                     this.child(
                         labeled(
                             cx.say(
-                                format!("승인하려면 DB 이름 ‘{name}’을 입력하세요"),
+                                format!("승인하려면 DB 이름을 입력하세요: {name}"),
                                 format!("Type the database name “{name}” to approve"),
                             ),
                             Input::new(&self.name),

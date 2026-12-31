@@ -95,7 +95,7 @@ impl Agreed {
             (Confirm::TypeName, _) => {
                 let name = &database.name;
                 Err(Error::refused(text!(
-                    "확인을 위해 DB 이름 '{name}'을 그대로 입력하세요.",
+                    "확인을 위해 DB 이름을 그대로 입력하세요: {name}",
                     "Type the database name '{name}' to confirm."
                 )))
             }
