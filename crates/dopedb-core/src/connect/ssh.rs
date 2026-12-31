@@ -127,7 +127,7 @@ fn explain(alias: &str, stderr: &str) -> Error {
             "host identification has changed",
         ]) {
             text!(
-                "SSH 서버({alias})의 호스트 키를 확인하지 못했습니다. 터미널에서 `ssh {alias}`로 한 번 접속해 확인하세요.",
+                "SSH 서버({alias})의 호스트 키를 확인하지 못했습니다. 터미널에서 `ssh {alias}` 명령으로 한 번 접속해 확인하세요.",
                 "The host key of '{alias}' could not be verified. Run `ssh {alias}` in a terminal once to check it."
             )
         } else if has(&["permission denied", "authentication failed"]) {

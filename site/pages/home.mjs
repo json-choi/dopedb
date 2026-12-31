@@ -65,7 +65,7 @@ function first(lang, t) {
           </dl>
         </li>`);
   const windows = ENVIRONMENTS.map(([key, ko, en]) => shot(lang, key, t(
-    `${ko} 환경의 orders 테이블을 연 앱 화면. 환경 탭과 표 위의 이름표, 창 아래 표시줄에 ${ko}이라고 적혀 있다.`,
+    `${ko} 환경의 orders 테이블을 연 앱 화면. 환경 탭과 표 위의 이름표, 창 아래 표시줄에 ‘${ko}’ 표시가 있다.`,
     `The orders table of ${en.toLowerCase()} in the app. The tab, the tag above the table and the bar along the bottom say ${en}.`,
   ), key === "development" ? ` class="on" data-after="/shots/approved-${lang}-dark.webp"` : ""));
   return `
